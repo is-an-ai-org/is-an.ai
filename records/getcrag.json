@@ -32,7 +32,7 @@
     },
     {
       "type": "TXT",
-      "value": "v=spf1 include:zoho.in ~all"
+      "value": "v=spf1 include:zoho.in include:zoho.in ~all"
     },
     {
       "type": "CNAME",
