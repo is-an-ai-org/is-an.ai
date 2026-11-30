@@ -6,7 +6,7 @@
   "record": [
     {
       "type": "TXT",
-      "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCM0x+VOtkaiQcxWtFiOzacSlclGehjyJTht1LuaJx5AcwJdo9WCUwnE0x5yR57xpeMIgxAyxtOuCoCUwXB0oJCWWX/cuEv2XqFAR7PZLzp05GFvsls/azvhj0HY7kkJtmrkL5tj/tnOzkKktPRY3H7gHYF7l5c3MicVIlfFPihuwIDAQAB"
+      "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCh6MsDtLqRJgnzcfFHvOnAbABJBjppeeOk2y4ZHhiKnVPc53u/CZseVA8I2LjL9NKMnTxEKRyh1ArrRv1MJcwsZL/u4BBcRgIylkOYJ1wb8zwd9L0IfoWV/BVeXet9/8eZoK6U2B4KTGKa1Y7WOhe+CGdppR/OO34I6u94Yf+rSwIDAQAB"
     }
   ]
 }
