@@ -7,7 +7,7 @@
   "record": [
     {
       "type": "TXT",
-      "value": "zoho-verification=zb52703288.zmverify.zoho.in"
+      "value": "zoho-verification=zb37061295.zmverify.zoho.in"
     },
     {
       "type": "MX",
@@ -33,11 +33,6 @@
     {
       "type": "TXT",
       "value": "v=spf1 include:zoho.in ~all"
-    },
-    {
-      "type": "TXT",
-      "name": "zmail._domainkey",
-      "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDM4OfGmM9YVYR+thI85ArcX1yAS+GpqH93jecpCnevv9fjaYkCLbG8h2ZFEjVxkQDXdp80lDrslF+yiOssdKvdeI7W1lfQSPztxkuoY0ouDVvWn9UlnVTWerPJyVinnQUg+WQOYVApcbpIg29q6OhhwFBSQJr9zNT3RlarzFfKcQIDAQAB"
     },
     {
       "type": "CNAME",
