@@ -1,0 +1,12 @@
+{
+  "description": "CRag AI - AI project workspace and hybrid RAG platform",
+  "owner": {
+    "email": "prathampatil7798@gmail.com"
+  },
+  "record": [
+    {
+      "type": "TXT",
+      "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC3amm8QoJgnlKCPrQgAo5Ze2nu1W90d580m3vTDiDRTV4NBbQ6E2G/T7KSKuptrWzLxeolzXOEGOPoTL07Rm6DiL0TEl43CPWYG0TkRk1pWKLtMvWE1SalYqnfi4xTjli/Hnpg7UjFID6O0LZT4Av9T22cc/gV05EZydifiD8zHQIDAQAB"
+    }
+  ]
+}
