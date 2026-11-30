@@ -1,0 +1,13 @@
+{
+   "description": "vercel verification for paymate",
+   "owner": {
+      "github_username": "pDNlV3_p9-6_ZIbkr83Ln",
+      "email": "Chirag Patil@noreply.com"
+   },
+   "record": [
+      {
+         "type": "TXT",
+         "value": "vc-domain-verify=paymate.is-an.ai,4d0ab06ab01d71862519"
+      }
+   ]
+}
