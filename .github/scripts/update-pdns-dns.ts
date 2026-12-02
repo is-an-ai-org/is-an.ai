@@ -458,8 +458,8 @@ async function processChanges(): Promise<void> {
     processedSubdomains.add(subdomain);
   }
 
-  // 3. Merge vendor subdomain files (_{vendor}.{X}.json -> _{vendor}.is-an.ai RRSet)
-  await mergeVendorEntries(patchPayload);
+  // 3. Also merge apex-verified vendor files (_vercel.{X}.json -> _vercel.is-an.ai RRSet)
+  await mergeVendorEntries(patchPayload, [...DELETED_FILES, ...filesToProcess]);
 
   // 4. Filter and send
   if (patchPayload.length === 0) {
@@ -574,33 +574,41 @@ async function executePdnsPatch(
 
 // --- Vendor Subdomain Merge Logic ---
 
-// Regex to match _{vendor}.{base}.is-an.ai. pattern
-const VENDOR_PATTERN = /^_([a-z0-9]+)\..+$/;
-
 /**
- * _{vendor}.{X}.json 파일들을 공유 RRSet _{vendor}.is-an.ai 하나로 합친다.
+ * 벤더 TXT 파일(_{vendor}.{X}.json)은 파일 이름 그대로 _{vendor}.{X}.is-an.ai 에 올린다.
+ * _dmarc, _discord, _atproto, _railway-verify, _cf-custom-hostname,
+ * _github-pages-challenge-{user} 등 대부분의 벤더는 검증할 호스트 이름 아래를 조회하기 때문이다.
  *
- * 중요: 병합 대상은 "이번 푸시에 포함된 파일"이 아니라 "디스크에 있는 형제 파일 전체"다.
- * 예전에는 푸시에 들어온 파일만 모아서 REPLACE 했기 때문에,
- * _vercel.blink.json 하나만 수정해도 _vercel.is-an.ai 의 나머지 형제
- * TXT 레코드(ayisha/rodex/seron)가 통째로 날아갔다(다음 full sync 때까지).
+ * 예외는 Vercel 이다. is-an.ai 가 Public Suffix List 에 없어서 Vercel 은
+ * myapp.is-an.ai 를 검증할 때 등록 도메인 apex 의 _vercel.is-an.ai 를 조회한다.
+ * 그래서 _vercel.{X} 는 이름 그대로 올리는 것에 더해 _vercel.is-an.ai 공유 RRSet 에도 합친다.
+ * 공유 RRSet 이 안전한 이유는 값(vc-domain-verify={host},{code})이 대상 호스트를 명시하기 때문이다.
+ * 값이 호스트를 담지 않는 벤더(예: Netlify netlify-challenge 는 임의 값)를 apex 에 합치면
+ * 다른 사람의 값으로 남의 서브도메인을 검증할 수 있으므로 여기에 넣으면 안 된다.
+ *
+ * 이름 그대로의 사본도 남겨 두는 건 is-an.ai 가 PSL 에 등재되면 Vercel 이
+ * _vercel.myapp.is-an.ai 를 조회하게 되기 때문이다.
  */
+const APEX_MERGED_VENDORS = new Set(["_vercel"]);
+
+function apexVendorOf(file: string): string | null {
+  const prefix = path.basename(file).toLowerCase().split(".")[0];
+  return APEX_MERGED_VENDORS.has(prefix) && path.basename(file).split(".").length > 2
+    ? prefix
+    : null;
+}
+
+/** 디스크에 남아 있는 _{vendor}.*.json 형제 파일 전체의 TXT 를 모은다. */
 async function loadVendorRecordsFromDisk(
-  vendorName: string
+  vendor: string
 ): Promise<PdnsApiPatchRecord[]> {
   const recordsDir = path.join(WORKSPACE_PATH, "records");
-  const prefix = `_${vendorName}.`.toLowerCase();
-
-  const files = await fs.readdir(recordsDir);
-  const siblings = files.filter(
-    (f) => f.toLowerCase().startsWith(prefix) && f.toLowerCase().endsWith(".json")
-  );
+  const files = (await fs.readdir(recordsDir)).filter((f) => apexVendorOf(f) === vendor);
 
   const seen = new Set<string>();
   const merged: PdnsApiPatchRecord[] = [];
-  for (const file of siblings) {
-    const records = await loadRecordFile(path.join(recordsDir, file));
-    for (const r of records) {
+  for (const file of files) {
+    for (const r of await loadRecordFile(path.join(recordsDir, file))) {
       if (r.type.toUpperCase() !== "TXT") continue;
       const content = normalizeContent("TXT", r.content);
       if (seen.has(content)) continue;
@@ -611,61 +619,34 @@ async function loadVendorRecordsFromDisk(
   return merged;
 }
 
-async function mergeVendorEntries(payload: PdnsApiPatchRRSet[]): Promise<void> {
-  const zoneSuffix = `.${ZONE}`;
-  const indicesToRemove: number[] = [];
-  const touchedVendors = new Set<string>();
+/**
+ * 이번 푸시에서 추가/수정/삭제된 파일 중 apex 병합 대상 벤더가 있으면
+ * 그 벤더의 apex RRSet 을 디스크의 형제 파일 전체로 다시 만든다.
+ * (푸시에 든 파일만으로 REPLACE 하면 나머지 형제 TXT 가 날아간다.)
+ */
+async function mergeVendorEntries(
+  payload: PdnsApiPatchRRSet[],
+  changedFiles: string[]
+): Promise<void> {
+  const touched = new Set(
+    changedFiles.map(apexVendorOf).filter((v): v is string => v !== null)
+  );
 
-  for (let i = 0; i < payload.length; i++) {
-    const item = payload[i];
-    const normName = item.name.toLowerCase().replace(/\.$/, "");
-
-    // _vercel.myapp.is-an.ai 같은 이름에서 vendor 를 뽑는다.
-    // 정확히 _{vendor}.is-an.ai 인 병합 대상 자체는 건너뛴다.
-    const withoutZone = normName.endsWith(zoneSuffix)
-      ? normName.slice(0, -zoneSuffix.length)
-      : null;
-    if (!withoutZone) continue;
-
-    const vendorMatch = withoutZone.match(VENDOR_PATTERN);
-    if (!vendorMatch) continue;
-
-    indicesToRemove.push(i);
-    touchedVendors.add(vendorMatch[1]);
-  }
-
-  if (indicesToRemove.length === 0) return;
-
-  // 개별 항목을 payload 에서 제거 (뒤에서부터)
-  for (let i = indicesToRemove.length - 1; i >= 0; i--) {
-    payload.splice(indicesToRemove[i], 1);
-  }
-
-  for (const vendorName of touchedVendors) {
-    const vendorFqdn = subdomainToFqdn(`_${vendorName}`);
-    const records = await loadVendorRecordsFromDisk(vendorName);
-
-    if (records.length > 0) {
-      payload.push({
-        name: vendorFqdn,
-        type: "TXT",
-        ttl: DEFAULT_TTL,
-        changetype: "REPLACE",
-        records,
-      });
-      console.log(
-        `✨ ${vendorFqdn}: 디스크의 형제 파일 전체에서 TXT ${records.length}건 병합`
-      );
-    } else {
-      payload.push({
-        name: vendorFqdn,
-        type: "TXT",
-        ttl: DEFAULT_TTL,
-        changetype: "DELETE",
-        records: [],
-      });
-      console.log(`🧹 ${vendorFqdn}: 남은 형제 파일이 없어 RRSet 삭제`);
-    }
+  for (const vendor of touched) {
+    const vendorFqdn = subdomainToFqdn(vendor);
+    const records = await loadVendorRecordsFromDisk(vendor);
+    payload.push({
+      name: vendorFqdn,
+      type: "TXT",
+      ttl: DEFAULT_TTL,
+      changetype: records.length > 0 ? "REPLACE" : "DELETE",
+      records,
+    });
+    console.log(
+      records.length > 0
+        ? `✨ ${vendorFqdn}: 디스크의 형제 파일 전체에서 TXT ${records.length}건 병합`
+        : `🧹 ${vendorFqdn}: 남은 형제 파일이 없어 RRSet 삭제`
+    );
   }
 }
 

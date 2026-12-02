@@ -72,19 +72,33 @@ NOTIFY asks the configured secondaries to refresh; it cannot force a provider to
 
 ## Vendor Subdomains
 
-For domain verification (Vercel, Discord, etc.), use the `_{vendor}.{subdomain}` format:
+For domain verification and other TXT records under your subdomain, use the `_{label}.{subdomain}` format.
+Records are TXT-only, and the file's `owner.email` must match the owner of the existing base subdomain.
 
 ```json
 {
-  "description": "Vercel verification for my-project",
+  "description": "DMARC for my-project",
   "owner": { "email": "you@example.com" },
   "record": [
-    { "type": "TXT", "value": "vc-domain-verify=my-project.is-an.ai,abc123" }
+    { "type": "TXT", "value": "v=DMARC1; p=none; rua=mailto:you@example.com" }
   ]
 }
 ```
 
-Vendor subdomains only support TXT records and require ownership of the base subdomain.
+Records are published at the name in the file:
+
+| Vendor | File | Published at |
+|---|---|---|
+| DMARC | `_dmarc.my-project.json` | `_dmarc.my-project.is-an.ai` |
+| Discord | `_discord.my-project.json` | `_discord.my-project.is-an.ai` |
+| Bluesky | `_atproto.my-project.json` | `_atproto.my-project.is-an.ai` |
+| Railway | `_railway-verify.my-project.json` | `_railway-verify.my-project.is-an.ai` |
+| GitHub Pages | `_github-pages-challenge-{user}.my-project.json` | `_github-pages-challenge-{user}.my-project.is-an.ai` |
+| Cloudflare custom hostnames | `_cf-custom-hostname.my-project.json` | `_cf-custom-hostname.my-project.is-an.ai` |
+| Vercel | `_vercel.my-project.json` | `_vercel.my-project.is-an.ai` **and** `_vercel.is-an.ai` |
+
+Vercel is the one exception. is-an.ai is not on the Public Suffix List, so Vercel looks for `_vercel.is-an.ai` when it verifies a subdomain. Every `_vercel.{subdomain}.json` is therefore also merged into that shared record set. Sharing is safe because each value names its hostname (`vc-domain-verify=my-project.is-an.ai,...`).
+Vendors whose value does not name the hostname are never merged into the apex, because one user's value could then verify another user's subdomain.
 
 DKIM TXT records can be submitted through a PR as `records/{selector}._domainkey.{subdomain}.json`.
 The parent subdomain must already be registered, and its `owner.email` must match the DKIM record's `owner.email`.

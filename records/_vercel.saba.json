@@ -1,0 +1,13 @@
+{
+   "description": "Vercel domain verification",
+   "owner": {
+      "github_username": "h61XSeYFcjc_U5N6B9b87",
+      "email": "sabaabesadze15-blip@noreply.com"
+   },
+   "record": [
+      {
+         "type": "TXT",
+         "value": "vc-domain-verify=saba.is-an.ai,fa12cc617d5e59669ee0"
+      }
+   ]
+}

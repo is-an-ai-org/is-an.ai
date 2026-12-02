@@ -1,0 +1,13 @@
+{
+   "description": "Personal site for kailashhh",
+   "owner": {
+      "github_username": "UmoVqFD-8b5GNnn6Akx6P",
+      "email": "kei@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "filewrap.github.io"
+      }
+   ]
+}

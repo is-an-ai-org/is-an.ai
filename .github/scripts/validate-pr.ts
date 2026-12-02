@@ -35,7 +35,9 @@ const NOREPLY_PATTERNS = [/@noreply\.com$/i, /@users\.noreply\.github\.com$/i];
 const IPV4_REGEX = /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
 const IPV6_REGEX = /^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^([0-9a-fA-F]{1,4}:){1,7}:|^([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}$|^([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}$|^([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}$|^([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}$|^([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}$|^[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})$|^:((:[0-9a-fA-F]{1,4}){1,7}|:)$/;
 const DOMAIN_REGEX = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-const VENDOR_PATTERN = /^_([a-z0-9]+)\.[a-z0-9][a-z0-9.-]*$/;
+// _{vendor}.{subdomain}. The vendor label may contain hyphens:
+// _railway-verify, _cf-custom-hostname, _github-pages-challenge-{user}, _acme-challenge.
+const VENDOR_PATTERN = /^_([a-z0-9]+(?:-[a-z0-9]+)*)\.[a-z0-9][a-z0-9.-]*$/;
 const DKIM_PATTERN = /^(.+)\._domainkey\.(.+)$/i;
 
 // --- Types ---
@@ -160,7 +162,7 @@ function validateSubdomainName(name: string): string | null {
       return `Invalid vendor subdomain format. Expected _{vendor}.{subdomain}.`;
     }
     // Validate the base part
-    const basePart = name.replace(/^_[a-z0-9]+\./i, "");
+    const basePart = name.replace(/^_[a-z0-9-]+\./i, "");
     return validateBaseSubdomainName(basePart);
   }
 
@@ -271,14 +273,23 @@ async function validateFileContent(
     );
   }
 
-  if (dkim && !nameError && content.owner.email) {
-    const parent = await loadBaseFile(`records/${dkim[2]}.json`);
+  // DKIM and vendor records are published under the parent subdomain
+  // (zmail._domainkey.{X}, _dmarc.{X}, _atproto.{X}), so only the parent's owner may add them.
+  const parentName = dkim
+    ? dkim[2]
+    : isVendorSubdomain(subdomain)
+      ? subdomain.replace(/^_[a-z0-9-]+\./i, "")
+      : null;
+  if (parentName && !nameError && content.owner.email) {
+    const parent = await loadBaseFile(`records/${parentName}.json`);
     if (
       parent.status !== "ok" ||
       !parent.content.owner?.email ||
       parent.content.owner.email.toLowerCase() !== content.owner.email.toLowerCase()
     ) {
-      errors.push("DKIM record must have the same owner as an existing parent subdomain");
+      errors.push(
+        `${dkim ? "DKIM" : "Vendor"} record must have the same owner as an existing parent subdomain`
+      );
     }
   }
 

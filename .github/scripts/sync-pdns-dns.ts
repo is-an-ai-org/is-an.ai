@@ -442,10 +442,13 @@ async function loadAllRepositoryRecords(): Promise<
         );
       }
 
-      // _{vendor}.{X} files are mapped to "_{vendor}" subdomain
-      // e.g., _vercel.myapp -> _vercel, _discord.myapp -> _discord
-      const vendorMatch = subdomain.match(/^(_[a-z0-9]+)\..+$/);
-      const effectiveSubdomain = vendorMatch ? vendorMatch[1] : subdomain;
+      // Every file is published at its own name (_dmarc.{X}, _discord.{X}, ...).
+      // _vercel.{X} is additionally merged into the apex "_vercel" RRSet: while
+      // is-an.ai is not on the Public Suffix List, Vercel looks up
+      // _vercel.is-an.ai to verify a subdomain. That is safe to share because
+      // each value names its hostname (vc-domain-verify={host},{code}).
+      // See APEX_MERGED_VENDORS in update-pdns-dns.ts (#69).
+      const apexVendor = /^_vercel\..+$/.test(subdomain) ? "_vercel" : null;
 
       try {
         const fileContent = fileContents.get(file);
@@ -479,14 +482,14 @@ async function loadAllRepositoryRecords(): Promise<
           }
           if (type === "MX" && isMxRecordValue(recordDef.value)) {
             signatures.push({
-              subdomain: effectiveSubdomain,
+              subdomain,
               type,
               content: recordDef.value.exchange,
               priority: recordDef.value.priority,
             });
           } else if (typeof recordDef.value === "string") {
             signatures.push({
-              subdomain: effectiveSubdomain,
+              subdomain,
               type,
               content: recordDef.value,
             });
@@ -498,12 +501,11 @@ async function loadAllRepositoryRecords(): Promise<
             );
           }
         }
-        // Append to existing entries (multiple _{vendor}.* files merge into "_{vendor}")
-        const existing = recordMap.get(effectiveSubdomain) || [];
-        recordMap.set(
-          effectiveSubdomain,
-          collapseExtraCnames(effectiveSubdomain, [...existing, ...signatures])
-        );
+        for (const key of apexVendor ? [subdomain, apexVendor] : [subdomain]) {
+          const sigs = signatures.map((sig) => ({ ...sig, subdomain: key }));
+          const existing = recordMap.get(key) || [];
+          recordMap.set(key, collapseExtraCnames(key, [...existing, ...sigs]));
+        }
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         console.error(`Error processing file ${file}:`, message);
