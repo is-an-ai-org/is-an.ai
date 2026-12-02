@@ -1,0 +1,12 @@
+{
+  "description": "CRag AI - AI project workspace and hybrid RAG platform",
+  "owner": {
+    "email": "prathampatil7798@gmail.com"
+  },
+  "record": [
+    {
+      "type": "TXT",
+      "value": "v=DMARC1; p=reject; adkim=s; aspf=s; rua=mailto:prathamesh@crag.is-an.ai"
+    }
+  ]
+}
