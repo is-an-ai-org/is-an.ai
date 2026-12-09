@@ -1,0 +1,13 @@
+{
+   "description": "vercel verification for chirag",
+   "owner": {
+      "github_username": "pDNlV3_p9-6_ZIbkr83Ln",
+      "email": "Chirag Patil@noreply.com"
+   },
+   "record": [
+      {
+         "type": "TXT",
+         "value": "vc-domain-verify=chirag.is-an.ai,a5748c90ec51cacdc1e1"
+      }
+   ]
+}
