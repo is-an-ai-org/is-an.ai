@@ -8,10 +8,6 @@
       {
          "type": "CNAME",
          "value": "1sq.pages.dev"
-      },
-      {
-         "type": "CNAME",
-         "value": "1lya.pages.dev"
       }
    ]
 }
