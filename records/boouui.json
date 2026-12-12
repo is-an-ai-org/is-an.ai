@@ -1,0 +1,13 @@
+{
+   "description": "moou",
+   "owner": {
+      "github_username": "3Li_9jjoveWl46uJH1EIZ",
+      "email": "bingtt@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "yulove.pages.dev"
+      }
+   ]
+}
