@@ -8,6 +8,10 @@
       {
          "type": "A",
          "value": "161.35.71.186"
+      },
+      {
+         "type": "CNAME",
+         "value": "f5c7afaa.sites.enzonic.dev"
       }
    ]
 }
