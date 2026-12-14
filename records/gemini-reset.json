@@ -1,0 +1,13 @@
+{
+  "description": "Unofficial Antigravity/Gemini quota-reset tracker and stats; not affiliated with Google",
+  "owner": {
+    "github_username": "jcstrong",
+    "email": "jcstrong@live.com"
+  },
+  "record": [
+    {
+      "type": "CNAME",
+      "value": "gemini-reset.pages.dev"
+    }
+  ]
+}
