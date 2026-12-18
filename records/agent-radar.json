@@ -1,0 +1,12 @@
+{
+  "description": "Agent 落地雷达 - AI Agent 落地、大模型前沿与 Harness 信源站",
+  "owner": {
+    "email": "dandushengshidifei@gmail.com"
+  },
+  "record": [
+    {
+      "type": "CNAME",
+      "value": "chenchen-xiaomi.github.io"
+    }
+  ]
+}
