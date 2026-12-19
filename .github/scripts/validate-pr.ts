@@ -1,6 +1,5 @@
-import { promises as fs } from "fs";
+import { promises as fs, readFileSync } from "fs";
 import path from "path";
-import https from "https";
 
 // --- Environment Variables ---
 
@@ -8,6 +7,8 @@ const PR_AUTHOR = process.env.PR_AUTHOR || "";
 const PR_AUTHOR_TYPE = process.env.PR_AUTHOR_TYPE || "User";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
 const WORKSPACE_PATH = process.env.GITHUB_WORKSPACE || process.cwd();
+const PR_NUMBER = process.env.PR_NUMBER || "";
+const REPOSITORY = process.env.GITHUB_REPOSITORY || "";
 
 // 파일 목록은 개행 구분이다. 공백으로 자르면 유니코드 공백이 든
 // 파일명(records/"y\u2006t\u2006k.json")이 쪼개진다.
@@ -17,12 +18,40 @@ const DELETED_FILES = (process.env.DELETED_FILES || "").split(/\r?\n/).filter(Bo
 
 // --- Constants ---
 
-const BLACKLISTED_SUBDOMAINS = [
+// reserved.json 이 예약 이름의 단일 기준이다. 스크립트는 base 브랜치 체크아웃에서
+// 실행되므로 PR 이 이 목록을 바꿔 자기 등록을 통과시킬 수 없다.
+interface ReservedFile {
+  tiers: Record<string, { names?: Array<string | { name: string }>; groups?: Record<string, string[]> }>;
+}
+
+function loadReservedNames(): string[] {
+  const file = path.join(__dirname, "..", "..", "reserved.json");
+  const reserved = JSON.parse(readFileSync(file, "utf8")) as ReservedFile;
+  const names: string[] = [];
+  for (const tier of Object.values(reserved.tiers)) {
+    for (const entry of tier.names ?? []) names.push(typeof entry === "string" ? entry : entry.name);
+    for (const group of Object.values(tier.groups ?? {})) names.push(...group);
+  }
+  return names;
+}
+
+// reserved.json 이전부터 막던 이름. 새로 등록하는 것만 막는다.
+const LEGACY_BLACKLISTED_SUBDOMAINS = [
   "sync", "blog", "tunnel", "papers", "contact", "scheme",
-  "www", "api", "ns1", "ns2", "docs", "status", "dashboard",
-  "assets", "smtp", "mail", "dev", "_dmarc", "_github-challenge-is-an-ai",
-  "_github-challenge-is-an-ai-org",
+  "docs", "status", "dashboard", "assets", "dev",
+  "_github-challenge-is-an-ai", "_github-challenge-is-an-ai-org",
 ];
+
+const BLACKLISTED_SUBDOMAINS = new Set(
+  [...loadReservedNames(), ...LEGACY_BLACKLISTED_SUBDOMAINS].map((n) => n.toLowerCase()),
+);
+
+/** `admin` 과 `x.admin` 은 둘 다 admin.is-an.ai 아래에 있다. */
+function isReservedName(name: string): boolean {
+  const lower = name.toLowerCase();
+  const topLabel = lower.split(".").pop() ?? lower;
+  return BLACKLISTED_SUBDOMAINS.has(lower) || BLACKLISTED_SUBDOMAINS.has(topLabel);
+}
 
 // 구 org 봇 2개는 남겨 둔다 — 이전 전에 열린 PR 이 아직 있을 수 있다.
 const BOT_AUTHORS = [
@@ -68,56 +97,68 @@ interface ValidationError {
 
 // --- GitHub API ---
 
-function githubGet(urlPath: string): Promise<any> {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: "api.github.com",
-      path: urlPath,
-      headers: {
-        "User-Agent": "is-an-ai-ci",
-        Accept: "application/vnd.github+json",
-        ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
-      },
-    };
-    https.get(options, (res) => {
-      let data = "";
-      res.on("data", (chunk) => (data += chunk));
-      res.on("end", () => {
-        if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
-          resolve(JSON.parse(data));
-        } else {
-          reject(new Error(`GitHub API ${res.statusCode}: ${data}`));
-        }
-      });
-    }).on("error", reject);
+// GITHUB_API_URL is set by GitHub Actions; tests point it at a local server.
+const GITHUB_API = (process.env.GITHUB_API_URL || "https://api.github.com").replace(/\/$/, "");
+
+async function githubGet(urlPath: string): Promise<any> {
+  const res = await fetch(`${GITHUB_API}${urlPath}`, {
+    headers: {
+      "User-Agent": "is-an-ai-ci",
+      Accept: "application/vnd.github+json",
+      ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
+    },
   });
+  const data = await res.text();
+  if (!res.ok) {
+    throw new Error(`GitHub API ${res.status}: ${data}`);
+  }
+  return JSON.parse(data);
 }
 
+/**
+ * Emails the PR author has proven to own.
+ *
+ * - The public profile email: GitHub only lets a verified address be public.
+ * - Commit author emails, but only from commits GitHub links to the PR author's
+ *   account. GitHub links a commit to an account only when the author email is
+ *   a verified address of that account, so a commit with a spoofed
+ *   `git commit --author` email is linked to someone else (or nobody) and
+ *   ignored. The raw `%ae` from `git log` is attacker-controlled and never
+ *   trusted.
+ */
 async function getPrAuthorEmails(): Promise<string[]> {
   if (!PR_AUTHOR) return [];
 
   const emails: string[] = [];
+  const add = (email: string | null | undefined) => {
+    const lower = (email || "").toLowerCase();
+    if (lower && !isNoreplyEmail(lower) && !emails.includes(lower)) emails.push(lower);
+  };
 
   try {
-    const user = await githubGet(`/users/${PR_AUTHOR}`);
-    if (user.email) {
-      emails.push(user.email.toLowerCase());
-    }
+    const user = await githubGet(`/users/${encodeURIComponent(PR_AUTHOR)}`);
+    add(user.email);
   } catch (e) {
     console.warn(`Warning: Failed to fetch GitHub profile for ${PR_AUTHOR}`);
   }
 
-  // Also collect commit author emails from the PR
-  try {
-    const commitEmails = (process.env.COMMIT_EMAILS || "").split(/\r?\n/).filter(Boolean);
-    for (const email of commitEmails) {
-      const lower = email.toLowerCase();
-      if (!isNoreplyEmail(lower) && !emails.includes(lower)) {
-        emails.push(lower);
+  if (PR_NUMBER && REPOSITORY) {
+    try {
+      for (let page = 1; page <= 3; page++) {
+        const commits = await githubGet(
+          `/repos/${REPOSITORY}/pulls/${encodeURIComponent(PR_NUMBER)}/commits?per_page=100&page=${page}`,
+        );
+        if (!Array.isArray(commits) || commits.length === 0) break;
+        for (const commit of commits) {
+          if (commit.author?.login?.toLowerCase() === PR_AUTHOR.toLowerCase()) {
+            add(commit.commit?.author?.email);
+          }
+        }
+        if (commits.length < 100) break;
       }
+    } catch (e) {
+      console.warn(`Warning: Failed to fetch commits of PR #${PR_NUMBER}`);
     }
-  } catch (e) {
-    // Ignore
   }
 
   return emails;
@@ -129,8 +170,10 @@ function isNoreplyEmail(email: string): boolean {
   return NOREPLY_PATTERNS.some((p) => p.test(email));
 }
 
+// Only our own GitHub Apps skip the email ownership check. Anyone can create a
+// GitHub App, so "the author is a Bot" alone proves nothing.
 function isBotAuthor(): boolean {
-  return PR_AUTHOR_TYPE === "Bot" || BOT_AUTHORS.includes(PR_AUTHOR);
+  return PR_AUTHOR_TYPE === "Bot" && BOT_AUTHORS.includes(PR_AUTHOR);
 }
 
 function getSubdomainFromFilename(filePath: string): string {
@@ -141,7 +184,9 @@ function isVendorSubdomain(name: string): boolean {
   return VENDOR_PATTERN.test(name);
 }
 
-function validateSubdomainName(name: string): string | null {
+// checkReserved 는 새로 추가하는 파일에만 켠다. 예약 목록보다 먼저 등록된 이름
+// (reserved.json known_conflicts) 의 소유자는 계속 레코드를 고칠 수 있어야 한다.
+function validateSubdomainName(name: string, checkReserved: boolean): string | null {
   if (name === "schema") return null; // skip schema.json
 
   const dkim = name.match(DKIM_PATTERN);
@@ -153,7 +198,7 @@ function validateSubdomainName(name: string): string | null {
     ) {
       return "Invalid DKIM selector";
     }
-    return validateBaseSubdomainName(dkim[2]);
+    return validateBaseSubdomainName(dkim[2], checkReserved);
   }
 
   // Vendor subdomain pattern
@@ -163,13 +208,13 @@ function validateSubdomainName(name: string): string | null {
     }
     // Validate the base part
     const basePart = name.replace(/^_[a-z0-9-]+\./i, "");
-    return validateBaseSubdomainName(basePart);
+    return validateBaseSubdomainName(basePart, checkReserved);
   }
 
-  return validateBaseSubdomainName(name);
+  return validateBaseSubdomainName(name, checkReserved);
 }
 
-function validateBaseSubdomainName(name: string): string | null {
+function validateBaseSubdomainName(name: string, checkReserved: boolean): string | null {
   if (name.length < 1) return "Subdomain name is too short";
   if (name.length > 63) return "Subdomain name is too long";
   if (name.includes(" ")) return "Subdomain name cannot contain spaces";
@@ -186,7 +231,7 @@ function validateBaseSubdomainName(name: string): string | null {
     }
   }
 
-  if (BLACKLISTED_SUBDOMAINS.includes(name.toLowerCase())) {
+  if (checkReserved && isReservedName(name)) {
     return "Subdomain name is reserved";
   }
 
@@ -247,6 +292,7 @@ function validateRecord(record: RecordDefinition, txtOnly: boolean): string | nu
 async function validateFileContent(
   content: RecordFileContent,
   filePath: string,
+  isAdded: boolean,
 ): Promise<string[]> {
   const errors: string[] = [];
   const subdomain = getSubdomainFromFilename(filePath);
@@ -254,7 +300,7 @@ async function validateFileContent(
   const txtOnly = isVendorSubdomain(subdomain) || dkim !== null;
 
   // Validate subdomain name
-  const nameError = validateSubdomainName(subdomain);
+  const nameError = validateSubdomainName(subdomain, isAdded);
   if (nameError) {
     errors.push(`Subdomain name "${subdomain}": ${nameError}`);
   }
@@ -410,7 +456,7 @@ async function validatePR(): Promise<void> {
       continue;
     }
 
-    const contentErrors = await validateFileContent(content, file);
+    const contentErrors = await validateFileContent(content, file, true);
     for (const err of contentErrors) {
       errors.push({ file, message: err });
     }
@@ -444,7 +490,7 @@ async function validatePR(): Promise<void> {
       continue;
     }
 
-    const contentErrors = await validateFileContent(content, file);
+    const contentErrors = await validateFileContent(content, file, false);
     for (const err of contentErrors) {
       errors.push({ file, message: err });
     }
