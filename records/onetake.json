@@ -1,0 +1,13 @@
+{
+   "description": "OneTake - node-based AI video creation canvas",
+   "owner": {
+      "github_username": "BtYV9St0_GwD1r0HASZZn",
+      "email": "dav-niu474@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "onetake-eno.pages.dev"
+      }
+   ]
+}
