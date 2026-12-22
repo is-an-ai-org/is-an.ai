@@ -1,0 +1,13 @@
+{
+   "description": "StarStage - AI short drama creation studio",
+   "owner": {
+      "github_username": "BtYV9St0_GwD1r0HASZZn",
+      "email": "dav-niu474@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "starstage-drama-ai.vercel.app"
+      }
+   ]
+}
