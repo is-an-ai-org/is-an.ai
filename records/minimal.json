@@ -1,0 +1,13 @@
+{
+   "description": "",
+   "owner": {
+      "github_username": "8lLOMFA-bGfY0V_EZ7MKr",
+      "email": "Minimal@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "minimal1.github.io"
+      }
+   ]
+}
