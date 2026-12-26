@@ -1,0 +1,10 @@
+{
+  "description": "Personal AI projects and experiments",
+  "owner": {
+    "github_username": "745608376a-ui",
+    "email": "745608376a@gmail.com"
+  },
+  "record": [
+    { "type": "CNAME", "value": "745608376a-ui.github.io" }
+  ]
+}
