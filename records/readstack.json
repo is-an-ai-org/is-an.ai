@@ -1,0 +1,13 @@
+{
+   "description": "readstack: personal article digest feed",
+   "owner": {
+      "github_username": "dohyun-ko",
+      "email": "dohyun682@gmail.com"
+   },
+   "record": [
+      {
+         "type": "A",
+         "value": "152.67.222.94"
+      }
+   ]
+}
