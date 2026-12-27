@@ -1,0 +1,12 @@
+{
+  "description": "Vercel verification for zyn.is-an.ai",
+  "owner": {
+    "email": "remashatamleh17@gmail.com"
+  },
+  "record": [
+    {
+      "type": "TXT",
+      "value": "vc-domain-verify=zyn.is-an.ai,51935e0302c7d07f516f"
+    }
+  ]
+}
