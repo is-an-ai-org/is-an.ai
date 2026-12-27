@@ -8,10 +8,6 @@
       {
          "type": "CNAME",
          "value": "zyn-ai.pages.dev"
-      },
-      {
-         "type": "CNAME",
-         "value": "zyn.is-an.ai"
       }
    ]
 }
