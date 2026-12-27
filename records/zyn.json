@@ -1,0 +1,12 @@
+{
+  "description": "Zyn AI assistant platform for chat, coding, and learning.",
+  "owner": {
+    "email": "remashatamleh17@gmail.com"
+  },
+  "record": [
+    {
+      "type": "CNAME",
+      "value": "fc9709ba4ed3d627.vercel-dns-017.com"
+    }
+  ]
+}
