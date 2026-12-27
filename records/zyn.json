@@ -7,7 +7,11 @@
    "record": [
       {
          "type": "CNAME",
-         "value": "zyn-ai.pages.dev"
+         "value": "fc9709ba4ed3d627.vercel-dns-017.com"
+      },
+      {
+         "type": "TXT",
+         "value": "vc-domain-verify=zyn.is-an.ai,ab4965d2879e789e45f9"
       }
    ]
 }
