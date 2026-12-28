@@ -1,0 +1,13 @@
+{
+   "description": "AI Builder static site",
+   "owner": {
+      "github_username": "xep622Cs_J84urqdSEmC6",
+      "email": "bhbdkdh@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "is-an-ai-hosting.doridori.workers.dev"
+      }
+   ]
+}
