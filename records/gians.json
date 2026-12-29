@@ -6,8 +6,8 @@
    },
    "record": [
       {
-         "type": "CNAME",
-         "value": "gians-1534.onrender.com"
+         "type": "A",
+         "value": "130.210.44.113"
       }
    ]
 }
