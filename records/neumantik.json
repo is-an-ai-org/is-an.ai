@@ -1,0 +1,13 @@
+{
+   "description": "Neumantik company website",
+   "owner": {
+      "github_username": "8OYp85XpE5r_qfQM4H_fo",
+      "email": "Slobodan Jovanovic@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "sjovanovic.github.io"
+      }
+   ]
+}
