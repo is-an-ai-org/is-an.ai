@@ -1,0 +1,13 @@
+{
+   "description": "Personal AI project page of maniackkk, an AI video creator; introduces AI video works and the skincare brand Zhaodetang. https://maniackkk.pages.dev",
+   "owner": {
+      "github_username": "GjSDAGtSQCj_f_czJFSXY",
+      "email": "maniakkk@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "maniackkk.pages.dev"
+      }
+   ]
+}
