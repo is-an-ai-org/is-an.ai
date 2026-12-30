@@ -1,0 +1,13 @@
+{
+   "description": "Zhaodetang, a herbal skincare brand by AI video creator maniackkk. https://zhaodetang.pages.dev",
+   "owner": {
+      "github_username": "GjSDAGtSQCj_f_czJFSXY",
+      "email": "maniakkk@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "zhaodetang.pages.dev"
+      }
+   ]
+}
