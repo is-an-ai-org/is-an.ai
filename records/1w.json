@@ -1,0 +1,13 @@
+{
+   "description": "",
+   "owner": {
+      "github_username": "deIbZvt6Cbe8tKGEFA1ET",
+      "email": "georgesmaks@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "syn-api.tsmaks35.workers.dev"
+      }
+   ]
+}
