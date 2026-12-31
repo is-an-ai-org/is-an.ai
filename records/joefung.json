@@ -1,0 +1,13 @@
+{
+   "description": "",
+   "owner": {
+      "github_username": "r0OW6ftVlGOLt9QpyiOP2",
+      "email": "joefungck@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "joefungck.github.io"
+      }
+   ]
+}
