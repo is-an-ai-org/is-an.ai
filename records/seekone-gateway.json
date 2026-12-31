@@ -1,0 +1,13 @@
+{
+   "description": "SeekOne Gateway API (Cloudflare Pages)",
+   "owner": {
+      "github_username": "aXqvaGByeWPMfggLQP9W4",
+      "email": "seekon20715@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "seekone-gateway.pages.dev"
+      }
+   ]
+}
