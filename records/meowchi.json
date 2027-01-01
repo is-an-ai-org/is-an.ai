@@ -1,0 +1,13 @@
+{
+   "description": "Meowchi",
+   "owner": {
+      "github_username": "Jp4AoXZlGll5e5j1eKa0P",
+      "email": "Ronald@noreply.com"
+   },
+   "record": [
+      {
+         "type": "A",
+         "value": "75.2.60.5"
+      }
+   ]
+}
