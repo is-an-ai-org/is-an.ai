@@ -1,12 +1,12 @@
 {
-   "description": "Syn",
+   "description": "Syn AI project website",
    "owner": {
       "github_username": "deIbZvt6Cbe8tKGEFA1ET",
       "email": "georgesmaks@noreply.com"
    },
    "record": [
       {
-         "type": "TXT",
+         "type": "CNAME",
          "value": "syn-profile.pages.dev"
       },
       {
