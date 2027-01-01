@@ -1,0 +1,13 @@
+{
+   "description": "Mayous — Mohamed's AI companion",
+   "owner": {
+      "github_username": "yZ984nrEJ6yk9OVM2Qbse",
+      "email": "mohamedht-dev@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "mohamedht-dev.github.io"
+      }
+   ]
+}
