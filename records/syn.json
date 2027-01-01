@@ -1,13 +1,17 @@
 {
-   "description": "Syn AI project website",
+   "description": "Syn",
    "owner": {
       "github_username": "deIbZvt6Cbe8tKGEFA1ET",
       "email": "georgesmaks@noreply.com"
    },
    "record": [
       {
-         "type": "CNAME",
+         "type": "TXT",
          "value": "syn-profile.pages.dev"
+      },
+      {
+         "type": "TXT",
+         "value": "zoho-verification=zb38731897.zmverify.zoho.com"
       }
    ]
 }
