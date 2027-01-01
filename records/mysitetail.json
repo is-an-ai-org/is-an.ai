@@ -1,0 +1,13 @@
+{
+   "description": "AI Builder static site",
+   "owner": {
+      "github_username": "3R-B6Fun5aezt9HTbkCqW",
+      "email": "renakshLabs12@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "d2t4ubtfjuejkc.cloudfront.net"
+      }
+   ]
+}
