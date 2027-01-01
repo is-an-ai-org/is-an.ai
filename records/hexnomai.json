@@ -1,0 +1,13 @@
+{
+   "description": "HEXNOMAI 个人 AI 实验室官网",
+   "owner": {
+      "github_username": "YVoTULARYu1HjoQ1dAqKk",
+      "email": "zzy35150310@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "zzy35150310.github.io"
+      }
+   ]
+}
