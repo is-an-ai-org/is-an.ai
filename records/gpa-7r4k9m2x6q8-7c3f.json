@@ -1,0 +1,13 @@
+{
+   "description": "private access portal",
+   "owner": {
+      "github_username": "aXqvaGByeWPMfggLQP9W4",
+      "email": "seekon20715@noreply.com"
+   },
+   "record": [
+      {
+         "type": "CNAME",
+         "value": "gpa-7r4k9m2x6q8.pages.dev"
+      }
+   ]
+}
