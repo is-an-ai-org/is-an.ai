@@ -7,11 +7,7 @@
    "record": [
       {
          "type": "CNAME",
-         "value": "wyzro.github.io"
-      },
-      {
-         "type": "TXT",
-         "value": "wyzro-verify-2027"
+         "value": "d2t4ubtfjuejkc.cloudfront.net"
       }
    ]
 }
