@@ -81,11 +81,21 @@ const DRY_RUN: boolean = process.env.DRY_RUN === "true";
 
 // Infrastructure records managed in code, always REPLACE'd during sync.
 // These are NOT in the records/ directory — they are system-owned.
-const INFRA_RECORDS: { subdomain: string; type: string; content: string; ttl?: number }[] = [
+const INFRA_RECORDS: {
+  subdomain: string;
+  type: string;
+  content: string;
+  priority?: number;
+  ttl?: number;
+}[] = [
   // Root domain (Cloudflare Pages)
   { subdomain: "@", type: "A", content: "172.67.69.118" },
   { subdomain: "@", type: "A", content: "104.26.0.194" },
   { subdomain: "@", type: "A", content: "104.26.1.194" },
+  // Email forwarding (ImprovMX)
+  { subdomain: "@", type: "MX", priority: 10, content: "mx1.improvmx.com." },
+  { subdomain: "@", type: "MX", priority: 20, content: "mx2.improvmx.com." },
+  { subdomain: "@", type: "TXT", content: "v=spf1 include:spf.improvmx.com ~all" },
   // www -> root
   { subdomain: "www", type: "CNAME", content: "is-an.ai." },
   // API (AWS API Gateway)
@@ -574,6 +584,7 @@ async function syncDNSRecords(): Promise<void> {
       subdomain: infra.subdomain,
       type: infra.type,
       content: infra.content,
+      ...(infra.priority !== undefined ? { priority: infra.priority } : {}),
     });
     repositoryRecordsMap.set(infra.subdomain, existing);
   }
