@@ -121,6 +121,16 @@ for (const script of ['update-pdns-dns', 'sync-pdns-dns']) {
         assert.equal(state.find(r => r.type === 'SOA').records[0].content, beforeSoa);
         assert.equal(notifies, beforeNotify + 1, 'an unchanged zone must still notify secondaries');
         if (script === 'sync-pdns-dns') {
+          const apexMx = state.find(r => r.name === 'is-an.ai.' && r.type === 'MX');
+          assert.deepEqual(
+            apexMx.records.map(r => r.content).sort(),
+            ['10 mx1.improvmx.com.', '20 mx2.improvmx.com.']
+          );
+          const apexTxt = state.find(r => r.name === 'is-an.ai.' && r.type === 'TXT');
+          assert.deepEqual(
+            apexTxt.records.map(r => r.content),
+            ['"v=spf1 include:spf.improvmx.com ~all"']
+          );
           await run({ DRY_RUN: 'true' });
           assert.equal(patches.length, 0, 'dry run must not write records');
           assert.equal(notifies, beforeNotify + 1, 'dry run must not send NOTIFY');
