@@ -8,6 +8,10 @@
       {
          "type": "CNAME",
          "value": "wyzro.github.io"
+      },
+      {
+         "type": "TXT",
+         "value": "wyzro-verify-2027"
       }
    ]
 }
